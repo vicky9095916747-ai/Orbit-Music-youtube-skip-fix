@@ -49,6 +49,8 @@ export function PlayerProvider({ children }) {
 
   // ─── Refs for YT callbacks ─────────────────────────────
   const playNextRef = useRef(null);
+  const currentVideoIdRef = useRef(null);
+  const playRequestIdRef = useRef(0);
 
   // ─── Playlists ─────────────────────────────────────────
   const [playlists, setPlaylists] = useState(() => {
@@ -117,8 +119,14 @@ export function PlayerProvider({ children }) {
         },
         onStateChange: handleYTStateChange,
         onError: (e) => {
+          // Guard against "onError" arriving for the previous track while the user
+          // is already tapping another one (prevents auto-skipping the queue).
+          const expectedRequestId = playRequestIdRef.current;
+          const expectedVideoId = currentVideoIdRef.current;
           console.warn('YT Player error', e.data);
           setTimeout(() => {
+            if (playRequestIdRef.current !== expectedRequestId) return;
+            if (expectedVideoId && currentVideoIdRef.current !== expectedVideoId) return;
             if (playNextRef.current) playNextRef.current();
           }, 1000);
         }
@@ -171,6 +179,13 @@ export function PlayerProvider({ children }) {
   }
 
   function handleEnd() {
+    // YouTube sometimes reports ENDED for the *previous* video during rapid track
+    // switching. Only advance the queue if the ended video matches what we're
+    // currently trying to play.
+    const expected = currentVideoIdRef.current;
+    const actual = playerRef.current?.getVideoData?.()?.video_id;
+    if (expected && actual && actual !== expected) return;
+
     if (repeatRef.current === 'one') {
       playerRef.current?.seekTo(0);
       playerRef.current?.playVideo();
@@ -184,6 +199,8 @@ export function PlayerProvider({ children }) {
   const loadTrack = useCallback((track, autoplay = true) => {
     if (!track) return;
     setCurrentTrack(track);
+    currentVideoIdRef.current = track.videoId;
+    playRequestIdRef.current += 1;
     setCurrentTime(0);
     setDuration(0);
 
