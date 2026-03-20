@@ -103,6 +103,8 @@ export { TrackCard, SkeletonGrid };
 export default function HomeView() {
   const {
     searchYouTube,
+    searchProvider,
+    searchSaavn,
     searchResults, searching,
     history,
     likedSongs,
@@ -114,7 +116,8 @@ export default function HomeView() {
 
   useEffect(() => {
     // Auto-load featured content on mount
-    searchYouTube(featuredQuery.current, '10');
+    if (searchProvider === 'saavn') searchSaavn(featuredQuery.current);
+    else searchYouTube(featuredQuery.current, '10');
   }, []); // eslint-disable-line
 
   return (
@@ -141,7 +144,10 @@ export default function HomeView() {
               key={cat.label}
               id={`cat-${cat.label.toLowerCase().replace(/\s+/g, '-')}`}
               className="pill"
-              onClick={() => searchYouTube(cat.query, cat.cat)}
+              onClick={() => {
+                if (searchProvider === 'saavn') searchSaavn(cat.query);
+                else searchYouTube(cat.query, cat.cat);
+              }}
             >
               {cat.emoji} {cat.label}
             </div>

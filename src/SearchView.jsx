@@ -19,6 +19,8 @@ export default function SearchView() {
   const {
     searchQuery, setSearchQuery,
     searchResults, searching, searchError,
+    searchProvider,
+    searchSaavn,
     searchYouTube,
     playTrack,
     addToQueue,
@@ -37,12 +39,14 @@ export default function SearchView() {
     e.preventDefault();
     if (!searchQuery.trim()) return;
     setActiveCat(null);
-    searchYouTube(searchQuery);
+    if (searchProvider === 'saavn') searchSaavn(searchQuery);
+    else searchYouTube(searchQuery);
   }
 
   function handleCategoryClick(preset) {
     setActiveCat(preset.label);
-    searchYouTube(preset.query, preset.cat);
+    if (searchProvider === 'saavn') searchSaavn(preset.query);
+    else searchYouTube(preset.query, preset.cat);
   }
 
   function handlePlayAll() {

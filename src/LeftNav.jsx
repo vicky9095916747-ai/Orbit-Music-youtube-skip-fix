@@ -16,6 +16,8 @@ export default function LeftNav() {
     deletePlaylist,
     setActivePlaylist,
     history,
+    searchProvider,
+    searchSaavn,
     searchYouTube,
   } = usePlayer();
 
@@ -160,7 +162,11 @@ export default function LeftNav() {
               <div
                 key={track.videoId}
                 className="nav-item"
-                onClick={() => searchYouTube(track.artist + ' ' + track.title, '')}
+                onClick={() => {
+                  const q = track.artist + ' ' + track.title;
+                  if (searchProvider === 'saavn') searchSaavn(q);
+                  else searchYouTube(q, '');
+                }}
                 title={track.title}
               >
                 <img

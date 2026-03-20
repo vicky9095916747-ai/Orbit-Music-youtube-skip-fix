@@ -4,6 +4,8 @@ import { usePlayer } from './PlayerContext';
 export default function TopBar() {
   const {
     searchQuery, setSearchQuery,
+    searchProvider,
+    searchSaavn,
     searchYouTube,
     setActiveView,
     setShowSettings,
@@ -16,7 +18,8 @@ export default function TopBar() {
   function handleSearch(e) {
     e.preventDefault();
     if (searchQuery.trim()) {
-      searchYouTube(searchQuery);
+      if (searchProvider === 'saavn') searchSaavn(searchQuery);
+      else searchYouTube(searchQuery);
     }
   }
 
